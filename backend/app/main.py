@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import os
 from pathlib import Path
+from starlette.exceptions import HTTPException
 
 from sqlalchemy import select
 
@@ -100,8 +101,20 @@ def startup():
 # The Docker image includes the built dashboard. Without it, "/" reports API status.
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
+class DashboardFiles(StaticFiles):
+    """Serve index.html for dashboard page URLs such as /dns."""
+
+    async def get_response(self, path, scope):
+        try:
+            return await super().get_response(path, scope)
+        except HTTPException as error:
+            if error.status_code != 404 or path.startswith(("api/", "assets/")):
+                raise
+            return await super().get_response("index.html", scope)
+
+
 if FRONTEND_DIST.is_dir():
-    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="dashboard")
+    app.mount("/", DashboardFiles(directory=FRONTEND_DIST, html=True), name="dashboard")
 else:
     @app.get("/")
     def root():

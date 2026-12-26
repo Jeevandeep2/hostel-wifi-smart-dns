@@ -7,24 +7,29 @@ export const api = axios.create({
 });
 
 let adminCredentials = null;
+let onSignedOut = () => {};
+
+export function setSignOutHandler(handler) {
+    onSignedOut = handler;
+}
+
+// Checks the credentials against the API and keeps them in memory until reload.
+export async function signIn(username, password) {
+    await api.get('/api/health', { auth: { username, password } });
+    adminCredentials = { username, password };
+}
 
 api.interceptors.request.use((config) => {
-    if (!adminCredentials) {
-        const username = window.prompt('Administrator username');
-        if (username === null) return Promise.reject(new Error('Administrator sign-in cancelled'));
-        const password = window.prompt('Administrator password');
-        if (password === null) return Promise.reject(new Error('Administrator sign-in cancelled'));
-        adminCredentials = { username, password };
-    }
-    config.auth = adminCredentials;
+    if (adminCredentials && !config.auth) config.auth = adminCredentials;
     return config;
 });
 
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401) {
+        if (error.response?.status === 401 && adminCredentials) {
             adminCredentials = null;
+            onSignedOut();
         }
         return Promise.reject(error);
     }

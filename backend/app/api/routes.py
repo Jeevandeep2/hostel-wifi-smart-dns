@@ -17,7 +17,9 @@ from app.models.tables import DomainRule, DNSQuery
 from app.firewall.rules import normalize_domain
 from app.dns.engine import process_query, cache
 from app.ml.predict import predict, model_metadata
-from app.core.config import ADMIN_USERNAME, ADMIN_PASSWORD
+from app.core.config import (
+    ADMIN_USERNAME, ADMIN_PASSWORD, DNS_PORT, UPSTREAM_DNS, RISK_THRESHOLD
+)
 
 
 # ==================================================
@@ -370,6 +372,9 @@ async def simulation_start(
 
         async with semaphore:
 
+            # Let the dashboard's other requests run during a large simulation.
+            await asyncio.sleep(0)
+
             try:
                 domain = domains[
                     (client_index + request_index) % len(domains)
@@ -707,8 +712,8 @@ def logs(db: Session = Depends(get_db)):
 def settings():
 
     return {
-        "dns_port": 5353,
-        "upstream_dns": "configured by UPSTREAM_DNS",
-        "risk_threshold": "configured by RISK_THRESHOLD",
+        "dns_port": DNS_PORT,
+        "upstream_dns": UPSTREAM_DNS,
+        "risk_threshold": RISK_THRESHOLD,
         "ml_auto_block": False
     }
