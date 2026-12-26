@@ -71,6 +71,17 @@ The Vite development server runs on port `5174`. By default, it proxies `/api`, 
 
 Every `/api` route requires HTTP Basic administrator authentication. The dashboard asks for the admin username and password on its first API request and keeps them in memory until the page is reloaded. The local demo values above are for development only.
 
+The dashboard uses a responsive card grid with a light and dark theme toggle. The selected theme is saved in the browser. Its sections map to the API as follows:
+
+- **Overview** shows request totals, blocked domains, cache hit rate, latency, recent DNS events, and a domain query form.
+- **DNS monitor** filters query history and shows total, blocked, and average latency counts.
+- **Block & allow** lists, adds, and removes explicit blocklist and allowlist rules.
+- **ML analysis** submits a domain for an advisory score and shows model metadata.
+- **TTL cache** shows entries, hits, misses, expiry and eviction counts, and clears the cache.
+- **Workers** shows thread, queue, CPU, and memory information from the API host.
+- **Simulation** runs a bounded client/request batch and displays throughput and latency results.
+- **Settings** displays backend DNS settings and checks the API health endpoint.
+
 ## Vercel deployment notes
 
 Vercel builds the Vite frontend from `frontend/` and proxies `/api`, `/docs`, and `/openapi.json` to the existing Render FastAPI service. Keep the Vercel project root at the repository root so it uses the root `vercel.json`. The frontend and API share the Vercel origin, avoiding browser CORS failures.
