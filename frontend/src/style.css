@@ -229,3 +229,6 @@ select { cursor: pointer; }
   .cache-bar { grid-column: 1 / -1; padding: 13px 0 0; border-top: 1px solid #edf1f5; border-left: 0; }
   .date-label { display: none; }
 }
+
+.sign-in { display: grid; min-height: 100vh; place-items: center; padding: 20px; }
+.sign-in .panel { width: min(340px, 100%); }
