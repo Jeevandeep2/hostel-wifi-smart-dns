@@ -23,7 +23,6 @@ from app.core.config import ADMIN_USERNAME, ADMIN_PASSWORD
 # ROUTER CONFIGURATION
 # ==================================================
 
-router = APIRouter(prefix="/api", tags=["HostelGuard"])
 basic = HTTPBasic()
 
 
@@ -51,6 +50,13 @@ def admin(credentials: HTTPBasicCredentials = Depends(basic)):
         )
 
     return True
+
+
+router = APIRouter(
+    prefix="/api",
+    tags=["HostelGuard"],
+    dependencies=[Depends(admin)],
+)
 
 
 # ==================================================

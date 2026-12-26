@@ -14,3 +14,5 @@ joblib==1.4.2
 psutil==7.0.0
 httpx==0.28.1
 pytest==8.3.5
+psycopg[binary]==3.2.6
+python-dotenv==1.1.0

@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+import os
 
 from sqlalchemy import select
 
@@ -7,6 +8,7 @@ from app.database.db import Base, engine, SessionLocal
 from app.models.tables import DomainRule
 from app.api.routes import router
 from app.dns.engine import start_dns
+from app.core.config import DNS_PORT
 
 
 app = FastAPI(
@@ -28,8 +30,9 @@ app.add_middleware(
          "http://localhost:5174",
         "http://127.0.0.1:5174",
         "http://10.110.121.5:5174",
-        "https://hostel-wifi-smart-dns.vercel.app/",
+        "https://hostel-wifi-smart-dns.vercel.app",
     ],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -83,13 +86,13 @@ def startup():
     finally:
         db.close()
 
-    # Start local DNS listener
-    try:
-        start_dns(5353)
-        print("DNS listener started on port 5353")
-
-    except Exception as error:
-        print("DNS listener not started:", error)
+    # Vercel functions are short-lived HTTP workers and cannot host a UDP DNS server.
+    if not os.getenv("VERCEL"):
+        try:
+            start_dns(DNS_PORT)
+            print(f"DNS listener started on port {DNS_PORT}")
+        except Exception as error:
+            print("DNS listener not started:", error)
 
 
 @app.get("/")

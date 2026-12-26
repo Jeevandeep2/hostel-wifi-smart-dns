@@ -37,8 +37,8 @@ A local-first DNS filtering and observability MVP combining a FastAPI control pl
    npm install
    npm run dev
    ```
-7. Open `http://localhost:5173`. API docs: `http://127.0.0.1:8000/docs`.
-8. Demo admin credentials are `admin` / `HostelAdmin@123`. Change these and `SECRET_KEY` in `.env` before any shared environment. Never use demo credentials on a real network.
+7. Open `http://localhost:5174`. API docs: `http://127.0.0.1:8000/docs`.
+8. Demo admin credentials are `admin` / `HostelAdmin@123`. Change the admin username and password before any shared environment. Never use demo credentials on a real network.
 
 ## DNS test
 
@@ -63,7 +63,19 @@ pytest -q
 
 ## API overview
 
-FastAPI routes include `/api/health`, `/api/dashboard`, `/api/dns/stats`, `/api/dns/queries`, `/api/dns/query`, `/api/blocklist`, `/api/allowlist`, `/api/cache/stats`, `/api/os/workers`, `/api/ml/metrics`, `/api/trackers/analyze`, and `/api/simulation/start`. Administrator write operations use HTTP Basic authentication. See `/docs` for exact schemas.
+FastAPI routes include `/api/health`, `/api/dashboard`, `/api/dns/stats`, `/api/dns/queries`, `/api/dns/query`, `/api/blocklist`, `/api/allowlist`, `/api/cache/stats`, `/api/os/workers`, `/api/ml/metrics`, `/api/trackers/analyze`, and `/api/simulation/start`. Every `/api` route requires HTTP Basic administrator authentication. See `/docs` for exact schemas.
+
+## Local development
+
+The Vite development server runs on port `5174`. By default, it proxies `/api`, `/docs`, and `/openapi.json` to the existing Render API so the dashboard works without a local Python environment. To use a local FastAPI backend instead, set `$env:VITE_API_PROXY_TARGET="http://127.0.0.1:8000"` in the frontend terminal before running `npm run dev`.
+
+Every `/api` route requires HTTP Basic administrator authentication. The dashboard asks for the admin username and password on its first API request and keeps them in memory until the page is reloaded. The local demo values above are for development only.
+
+## Vercel deployment notes
+
+Vercel builds the Vite frontend from `frontend/` and proxies `/api`, `/docs`, and `/openapi.json` to the existing Render FastAPI service. Keep the Vercel project root at the repository root so it uses the root `vercel.json`. The frontend and API share the Vercel origin, avoiding browser CORS failures.
+
+The Render API must remain available for the Vercel rewrites to work. Its administrator credentials must be configured on that service for authenticated API actions. The Render SQLite database and UDP listener are not a durable production DNS gateway. Running a LAN DNS gateway requires a separate always-on Linux host with an authorized network configuration. Vercel account access is required to publish a new deployment.
 
 ## Architecture
 

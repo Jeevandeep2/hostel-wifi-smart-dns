@@ -1,27 +1,23 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "backend": {
-      "root": "backend",
-      "framework": "fastapi"
-    },
-    "frontend": {
-      "root": "frontend",
-      "framework": "vite"
-    }
-  },
+  "buildCommand": "npm --prefix frontend ci && npm --prefix frontend run build",
+  "outputDirectory": "frontend/dist",
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": {
-        "service": "backend"
-      }
+      "destination": "https://hostel-wifi-smart-dns.onrender.com/api/$1"
+    },
+    {
+      "source": "/docs",
+      "destination": "https://hostel-wifi-smart-dns.onrender.com/docs"
+    },
+    {
+      "source": "/openapi.json",
+      "destination": "https://hostel-wifi-smart-dns.onrender.com/openapi.json"
     },
     {
       "source": "/(.*)",
-      "destination": {
-        "service": "frontend"
-      }
+      "destination": "/index.html"
     }
   ]
 }
