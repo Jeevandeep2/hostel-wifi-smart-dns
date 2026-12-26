@@ -67,7 +67,7 @@ FastAPI routes include `/api/health`, `/api/dashboard`, `/api/dns/stats`, `/api/
 
 ## Local development
 
-The Vite development server runs on port `5174`. By default, it proxies `/api`, `/docs`, and `/openapi.json` to the existing Render API so the dashboard works without a local Python environment. To use a local FastAPI backend instead, set `$env:VITE_API_PROXY_TARGET="http://127.0.0.1:8000"` in the frontend terminal before running `npm run dev`.
+The Vite development server runs on port `5174`. In a first terminal, start the Windows API bridge with `powershell -ExecutionPolicy Bypass -File scripts/local-api-proxy.ps1`. In a second terminal, run the frontend with `cd frontend` and `npm run dev`. The bridge forwards `/api`, `/docs`, and `/openapi.json` to the existing Render API using Windows PowerShell networking, avoiding Node's outbound TLS failure in some Windows environments. To use a local FastAPI backend instead, set `$env:VITE_API_PROXY_TARGET="http://127.0.0.1:8000"` before running `npm run dev`.
 
 Every `/api` route requires HTTP Basic administrator authentication. The dashboard asks for the admin username and password on its first API request and keeps them in memory until the page is reloaded. The local demo values above are for development only.
 
@@ -76,7 +76,7 @@ The dashboard uses a responsive card grid with a light and dark theme toggle. Th
 - **Overview** shows request totals, blocked domains, cache hit rate, latency, recent DNS events, and a domain query form.
 - **DNS monitor** filters query history and shows total, blocked, and average latency counts.
 - **Block & allow** lists, adds, and removes explicit blocklist and allowlist rules.
-- **ML analysis** submits a domain for an advisory score and shows model metadata. The root Docker image trains the demonstration model during its build so deployed analysis does not depend on a committed model file.
+- **ML analysis** submits a domain for an advisory score and shows model metadata. The root Docker image trains the demonstration model during its build. When an image has no trained artifact, the API reports a clearly labeled heuristic fallback instead of returning an unavailable result. Both outputs remain advisory.
 - **TTL cache** shows entries, hits, misses, expiry and eviction counts, and clears the cache.
 - **Workers** shows thread, queue, CPU, and memory information from the API host.
 - **Simulation** runs a bounded client/request batch, displays throughput and latency results, and lists client IDs observed in DNS requests during the last five minutes. This is query-based activity, not a scan of every device connected to Wi-Fi.

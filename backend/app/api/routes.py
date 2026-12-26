@@ -16,7 +16,7 @@ from app.database.db import get_db
 from app.models.tables import DomainRule, DNSQuery
 from app.firewall.rules import normalize_domain
 from app.dns.engine import process_query, cache
-from app.ml.predict import predict
+from app.ml.predict import predict, model_metadata
 from app.core.config import ADMIN_USERNAME, ADMIN_PASSWORD
 
 
@@ -247,13 +247,7 @@ def get_trackers(db: Session = Depends(get_db)):
 
 @router.get("/ml/metrics")
 def ml_metrics():
-
-    return {
-        "model": "RandomForest",
-        "version": "rf-demo-v1",
-        "training_data": "synthetic educational dataset",
-        "automatic_blocking": False
-    }
+    return model_metadata()
 
 
 # ==================================================
