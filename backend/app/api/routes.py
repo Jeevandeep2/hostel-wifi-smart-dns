@@ -2,6 +2,7 @@ import asyncio
 import time
 import threading
 import secrets
+from datetime import datetime, timedelta, timezone
 
 import psutil
 
@@ -309,11 +310,35 @@ def os_metrics():
 # ==================================================
 
 @router.get("/clients")
-def clients():
-
+def clients(db: Session = Depends(get_db)):
+    """Return client IDs seen in DNS traffic during the last five minutes."""
+    cutoff = datetime.now(timezone.utc) - timedelta(minutes=5)
+    rows = db.execute(
+        select(
+            DNSQuery.client_id,
+            func.count(DNSQuery.id),
+            func.max(DNSQuery.created_at),
+        )
+        .where(DNSQuery.created_at >= cutoff)
+        .group_by(DNSQuery.client_id)
+        .order_by(func.count(DNSQuery.id).desc())
+    ).all()
+    observed = [
+        {
+            "client_id": client_id or "unknown",
+            "request_count": int(request_count),
+            "last_seen": last_seen.isoformat() if last_seen else None,
+            "simulated": bool((client_id or "").startswith("sim-")),
+        }
+        for client_id, request_count, last_seen in rows
+    ]
     return {
         "simulation_supported": True,
-        "active_simulated_clients": 0
+        "active_clients": len(observed),
+        "active_simulated_clients": sum(1 for item in observed if item["simulated"]),
+        "window_seconds": 300,
+        "total_observed_requests": sum(item["request_count"] for item in observed),
+        "clients": observed,
     }
 
 

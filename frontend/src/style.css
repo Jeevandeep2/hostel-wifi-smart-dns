@@ -145,6 +145,7 @@ select { cursor: pointer; }
 .bar-label strong { color: #344c62; }
 .resource-row { margin: 9px 0 15px; }
 .resource-row .meter { margin-top: 8px; }
+.observed-client-note { margin: 0 0 10px; color: #7d8d9d; font-size: 9px; line-height: 1.5; }
 .button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
 .simulation-result { display: grid; gap: 14px; }
 .result-banner { display: flex; align-items: center; gap: 8px; padding: 10px; color: #277e64; background: #eef9f3; border-radius: 8px; font-size: 10px; font-weight: 700; }
@@ -196,6 +197,7 @@ select { cursor: pointer; }
 :root[data-theme='dark'] .health-card.online, :root[data-theme='dark'] .result-banner { color: #8bd9bc; background: #17352f; border-color: #285446; }
 :root[data-theme='dark'] .health-card.offline { color: #f2a69c; background: #392729; border-color: #553638; }
 :root[data-theme='dark'] .health-card span { color: #aebbc9; }
+:root[data-theme='dark'] .observed-client-note { color: #a5b4c3; }
 
 @media (max-width: 1120px) {
   .main-area { padding-right: 22px; padding-left: 22px; }
