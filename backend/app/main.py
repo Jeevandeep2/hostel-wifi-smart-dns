@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 import os
+from pathlib import Path
 
 from sqlalchemy import select
 
@@ -95,10 +97,16 @@ def startup():
             print("DNS listener not started:", error)
 
 
-@app.get("/")
-def root():
-    return {
-        "message": "Hostel Smart DNS Firewall Backend is Running",
-        "status": "success",
-        "docs": "/docs"
-    }
+# The Docker image includes the built dashboard. Without it, "/" reports API status.
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+
+if FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="dashboard")
+else:
+    @app.get("/")
+    def root():
+        return {
+            "message": "Hostel Smart DNS Firewall Backend is Running",
+            "status": "success",
+            "docs": "/docs"
+        }
